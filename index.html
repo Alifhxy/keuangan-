@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Financial Tracker - Alokasi Keuangan</title>
+    <!-- Menggunakan Tailwind CSS untuk desain yang cepat dan rapi -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+</head>
+<body class="bg-gray-100 font-sans text-gray-800">
+
+    <div class="max-w-4xl mx-auto p-4 sm:p-6 lg:p-8">
+        <!-- Header -->
+        <header class="mb-8 text-center">
+            <h1 class="text-3xl font-bold text-blue-600">Financial Tracker</h1>
+            <p class="text-gray-500">Kelola pemasukan dan pengeluaran bulanan Anda dengan mudah</p>
+        </header>
+
+        <!-- Grid Utama -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            
+            <!-- Kolom Kiri: Form Input & Filter -->
+            <div class="md:col-span-1 space-y-6">
+                <!-- Filter Bulan -->
+                <div class="bg-white p-4 rounded-xl shadow-md">
+                    <h2 class="text-lg font-semibold mb-3 text-gray-700">Pilih Periode</h2>
+                    <input type="month" id="filterBulan" class="w-full p-2 border rounded-lg focus:outline-blue-500">
+                </div>
+
+                <!-- Form Tambah Transaksi -->
+                <div class="bg-white p-4 rounded-xl shadow-md">
+                    <h2 class="text-lg font-semibold mb-3 text-gray-700">Tambah Transaksi</h2>
+                    <form id="financeForm" class="space-y-3">
+                        <div>
+                            <label class="block text-xs font-medium text-gray-500 mb-1">Tanggal</label>
+                            <input type="date" id="txDate" required class="w-full p-2 border rounded-lg focus:outline-blue-500 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-gray-500 mb-1">Nama Transaksi</label>
+                            <input type="text" id="txDesc" placeholder="Contoh: Gaji bulanan, Beli kopi" required class="w-full p-2 border rounded-lg focus:outline-blue-500 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-gray-500 mb-1">Jenis</label>
+                            <select id="txType" class="w-full p-2 border rounded-lg focus:outline-blue-500 text-sm">
+                                <option value="pemasukan">Pemasukan</option>
+                                <option value="pengeluaran">Pengeluaran</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-gray-500 mb-1">Jumlah (Rp)</label>
+                            <input type="number" id="txAmount" placeholder="0" required class="w-full p-2 border rounded-lg focus:outline-blue-500 text-sm">
+                        </div>
+                        <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 rounded-lg transition text-sm cursor-pointer">
+                            Simpan Transaksi
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Kolom Kanan: Ringkasan, Transaksi Terbesar & Tabel Data -->
+            <div class="md:col-span-2 space-y-6">
+                <!-- Kartu Ringkasan (Dashboard) -->
+                <div class="grid grid-cols-3 gap-4">
+                    <div class="bg-emerald-50 border-l-4 border-emerald-500 p-4 rounded-r-xl shadow-sm">
+                        <span class="text-xs text-emerald-600 font-semibold block uppercase">Pemasukan</span>
+                        <span id="totalPemasukan" class="text-sm sm:text-lg font-bold text-emerald-700">Rp 0</span>
+                    </div>
+                    <div class="bg-rose-50 border-l-4 border-rose-500 p-4 rounded-r-xl shadow-sm">
+                        <span class="text-xs text-rose-600 font-semibold block uppercase">Pengeluaran</span>
+                        <span id="totalPengeluaran" class="text-sm sm:text-lg font-bold text-rose-700">Rp 0</span>
+                    </div>
+                    <div class="bg-blue-50 border-l-4 border-blue-500 p-4 rounded-r-xl shadow-sm">
+                        <span class="text-xs text-blue-600 font-semibold block uppercase">Sisa Saldo</span>
+                        <span id="sisaSaldo" class="text-sm sm:text-lg font-bold text-blue-700">Rp 0</span>
+                    </div>
+                </div>
+
+                <!-- FITUR BARU: Alokasi Terbesar Bulan Ini -->
+                <div class="bg-white p-4 rounded-xl shadow-md border border-gray-100">
+                    <h2 class="text-sm font-bold text-gray-500 uppercase tracking-wider mb-3">Analisis Transaksi Terbesar</h2>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <!-- Pemasukan Terbesar -->
+                        <div class="bg-gray-50 p-3 rounded-lg flex items-center justify-between">
+                            <div>
+                                <span class="text-xs text-gray-400 block">Pemasukan Terbesar</span>
+                                <span id="topInDesc" class="text-sm font-semibold text-gray-700">-</span>
+                            </div>
+                            <span id="topInAmount" class="text-sm font-bold text-emerald-600">Rp 0</span>
+                        </div>
+                        <!-- Pengeluaran Terbesar -->
+                        <div class="bg-gray-50 p-3 rounded-lg flex items-center justify-between">
+                            <div>
+                                <span class="text-xs text-gray-400 block">Pengeluaran Terbesar</span>
+                                <span id="topOutDesc" class="text-sm font-semibold text-gray-700">-</span>
+                            </div>
+                            <span id="topOutAmount" class="text-sm font-bold text-rose-600">Rp 0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tabel Riwayat -->
+                <div class="bg-white rounded-xl shadow-md overflow-hidden">
+                    <div class="p-4 border-b border-gray-100 flex justify-between items-center">
+                        <h2 class="text-lg font-semibold text-gray-700">Riwayat Transaksi</h2>
+                        <span id="labelBulanAktif" class="text-xs font-medium bg-gray-100 px-3 py-1 rounded-full text-gray-600">Mei 2026</span>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-gray-50 text-gray-400 uppercase text-xs tracking-wider">
+                                    <th class="p-3 font-semibold">Tanggal</th>
+                                    <th class="p-3 font-semibold">Keterangan</th>
+                                    <th class="p-3 font-semibold text-right">Jumlah</th>
+                                    <th class="p-3 font-semibold text-center">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="transactionList" class="text-sm divide-y divide-gray-100">
+                                <!-- Data akan diisi via JavaScript -->
+                            </tbody>
+                        </table>
+                    </div>
+                    <!-- State jika data kosong -->
+                    <div id="emptyState" class="p-8 text-center text-gray-400 hidden">
+                        Belum ada transaksi di bulan ini.
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Logika Aplikasi (JavaScript) -->
+    <script>
+        // Mengambil data dari LocalStorage atau buat array kosong jika baru pertama kali
+        let transactions = JSON.parse(localStorage.getItem('transactions')) || [];
+
+        // DOM Elements
+        const financeForm = document.getElementById('financeForm');
+        const filterBulan = document.getElementById('filterBulan');
+        const labelBulanAktif = document.getElementById('labelBulanAktif');
+        const transactionList = document.getElementById('transactionList');
+        const emptyState = document.getElementById('emptyState');
+        
+        const totalPemasukanEl = document.getElementById('totalPemasukan');
+        const totalPengeluaranEl = document.getElementById('totalPengeluaran');
+        const sisaSaldoEl = document.getElementById('sisaSaldo');
+
+        // DOM Elements Fitur Baru
+        const topInDesc = document.getElementById('topInDesc');
+        const topInAmount = document.getElementById('topInAmount');
+        const topOutDesc = document.getElementById('topOutDesc');
+        const topOutAmount = document.getElementById('topOutAmount');
+
+        // Mengatur default filter bulan ke bulan saat ini saat pertama kali buka
+        const hariIni = new Date();
+        const yyyy = hariIni.getFullYear();
+        const mm = String(hariIni.getMonth() + 1).padStart(2, '0');
+        filterBulan.value = `${yyyy}-${mm}`;
+        document.getElementById('txDate').value = hariIni.toISOString().split('T')[0];
+
+        // Format angka ke Rupiah
+        function formatRupiah(angka) {
+            return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(angka);
+        }
+
+        // Format tanggal agar lebih enak dibaca (DD/MM/YYYY)
+        function formatTanggal(stringTanggal) {
+            const d = new Date(stringTanggal);
+            return `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`;
+        }
+
+        // Simpan transaksi baru
+        financeForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+
+            const newTx = {
+                id: Date.now(), // unik id menggunakan timestamp
+                date: document.getElementById('txDate').value,
+                desc: document.getElementById('txDesc').value,
+                type: document.getElementById('txType').value,
+                amount: parseFloat(document.getElementById('txAmount').value)
+            };
+
+            transactions.push(newTx);
+            saveAndRender();
+            financeForm.reset();
+            document.getElementById('txDate').value = hariIni.toISOString().split('T')[0]; // reset tanggal ke hari ini
+        });
+
+        // Hapus Transaksi
+        function deleteTransaction(id) {
+            transactions = transactions.filter(tx => tx.id !== id);
+            saveAndRender();
+        }
+
+        // Simpan ke localstorage dan perbarui UI
+        function saveAndRender() {
+            localStorage.setItem('transactions', JSON.stringify(transactions));
+            render();
+        }
+
+        // Menampilkan data berdasarkan filter bulan yang dipilih
+        function render() {
+            const [tahunFilter, bulanFilter] = filterBulan.value.split('-');
+            
+            // Mengubah label teks bulan aktif di atas tabel
+            if(tahunFilter && bulanFilter) {
+                const namaBulan = new Date(tahunFilter, bulanFilter - 1).toLocaleString('id-ID', { month: 'long', year: 'numeric' });
+                labelBulanAktif.innerText = namaBulan;
+            }
+
+            // Memfilter transaksi sesuai bulan dan tahun yang aktif
+            const filteredTransactions = transactions.filter(tx => {
+                const [txTahun, txBulan] = tx.date.split('-');
+                return txTahun === tahunFilter && txBulan === bulanFilter;
+            });
+
+            // Urutkan transaksi berdasarkan tanggal (paling baru di atas)
+            filteredTransactions.sort((a, b) => new Date(b.date) - new Date(a.date));
+
+            // Logika mencari transaksi terbesar
+            let maxPemasukan = { desc: '-', amount: 0 };
+            let maxPengeluaran = { desc: '-', amount: 0 };
+
+            // Hitung Total Kalkulasi
+            let totalPemasukan = 0;
+            let totalPengeluaran = 0;
+
+            transactionList.innerHTML = '';
+
+            if (filteredTransactions.length === 0) {
+                emptyState.classList.remove('hidden');
+            } else {
+                emptyState.classList.add('hidden');
+                
+                filteredTransactions.forEach(tx => {
+                    if (tx.type === 'pemasukan') {
+                        totalPemasukan += tx.amount;
+                        // Cek apakah ini pemasukan terbesar
+                        if (tx.amount > maxPemasukan.amount) {
+                            maxPemasukan = { desc: tx.desc, amount: tx.amount };
+                        }
+                    } else {
+                        totalPengeluaran += tx.amount;
+                        // Cek apakah ini pengeluaran terbesar
+                        if (tx.amount > maxPengeluaran.amount) {
+                            maxPengeluaran = { desc: tx.desc, amount: tx.amount };
+                        }
+                    }
+
+                    // Baris Tabel
+                    const tr = document.createElement('tr');
+                    tr.className = "hover:bg-gray-50 transition";
+                    tr.innerHTML = `
+                        <td class="p-3 text-gray-600 font-medium">${formatTanggal(tx.date)}</td>
+                        <td class="p-3 text-gray-800 font-semibold">${tx.desc}</td>
+                        <td class="p-3 text-right font-bold ${tx.type === 'pemasukan' ? 'text-emerald-600' : 'text-rose-600'}">
+                            ${tx.type === 'pemasukan' ? '+' : '-'} ${formatRupiah(tx.amount)}
+                        </td>
+                        <td class="p-3 text-center">
+                            <button onclick="deleteTransaction(${tx.id})" class="text-rose-500 hover:text-rose-700 font-medium px-2 py-1 rounded hover:bg-rose-50 cursor-pointer transition text-xs">
+                                Hapus
+                            </button>
+                        </td>
+                    `;
+                    transactionList.appendChild(tr);
+                });
+            }
+
+            // Tampilkan data alokasi terbesar ke UI
+            topInDesc.innerText = maxPemasukan.desc;
+            topInAmount.innerText = maxPemasukan.amount > 0 ? formatRupiah(maxPemasukan.amount) : "Rp 0";
+            
+            topOutDesc.innerText = maxPengeluaran.desc;
+            topOutAmount.innerText = maxPengeluaran.amount > 0 ? formatRupiah(maxPengeluaran.amount) : "Rp 0";
+
+            // Update Angka Ringkasan di Atas
+            totalPemasukanEl.innerText = formatRupiah(totalPemasukan);
+            totalPengeluaranEl.innerText = formatRupiah(totalPengeluaran);
+            
+            const sisaSaldo = totalPemasukan - totalPengeluaran;
+            sisaSaldoEl.innerText = formatRupiah(sisaSaldo);
+            
+            // Ubah warna indikator saldo jika minus
+            if(sisaSaldo < 0) {
+                sisaSaldoEl.className = "text-sm sm:text-lg font-bold text-rose-700";
+            } else {
+                sisaSaldoEl.className = "text-sm sm:text-lg font-bold text-blue-700";
+            }
+        }
+
+        // Listener jika filter bulan diubah
+        filterBulan.addEventListener('change', render);
+
+        // Render pertama kali saat halaman dimuat
+        render();
+    </script>
+</body>
+</html>
